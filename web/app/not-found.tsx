@@ -1,15 +1,15 @@
-import { EmptyState } from "@/components/ui/state";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <EmptyState
-      actions={[
-        { href: "/", label: "Kembali ke beranda" },
-        { href: "/produk", label: "Buka produk", variant: "secondary" },
-      ]}
-      description="Beberapa halaman lama dari website sebelumnya sudah dipensiunkan. Gunakan navigasi utama atau lanjutkan ke halaman produk untuk menemukan konten dan penawaran terbaru."
-      eyebrow="404 / Halaman tidak ditemukan"
-      title="Alamat yang Anda buka tidak tersedia di Wiragro."
-    />
+    <section className="catalog-state catalog-container">
+      <span className="catalog-kicker">404</span>
+      <h1>Halaman tidak ditemukan.</h1>
+      <p>Website Wiragro kini berfokus pada katalog, layanan, dan informasi perusahaan.</p>
+      <div className="catalog-actions">
+        <Link className="catalog-button" href="/produk">Buka katalog</Link>
+        <Link className="catalog-button catalog-button--outline" href="/">Kembali ke beranda</Link>
+      </div>
+    </section>
   );
 }

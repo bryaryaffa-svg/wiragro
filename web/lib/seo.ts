@@ -7,27 +7,21 @@ import type {
   StoreProfile,
 } from "@/lib/api";
 import { getSiteUrl } from "@/lib/config";
-import { WIRAGRO_CATEGORY_ASSETS } from "@/lib/wiragro-assets";
-
 export const SITE_NAME = "Wiragro";
-export const BRAND_TAGLINE = "Platform Solusi Pertanian Digital";
+export const BRAND_TAGLINE = "Katalog Produk Pertanian";
 export const BRAND_SUBTAGLINE =
-  "Cari solusi masalah tanaman, pelajari cara terbaik, dan beli produk pertanian yang tepat dalam satu tempat.";
+  "Katalog produk, layanan pengadaan, dan informasi resmi Wiragro untuk kebutuhan pertanian.";
 export const DEFAULT_SITE_TITLE = `Wiragro | ${BRAND_TAGLINE}`;
 export const DEFAULT_DESCRIPTION = BRAND_SUBTAGLINE;
-export const DEFAULT_OG_IMAGE = WIRAGRO_CATEGORY_ASSETS.pupuk;
+export const DEFAULT_OG_IMAGE = "/brand/wiragro-icon.png";
 
 const DEFAULT_AUTHOR_NAME = "Tim Wiragro";
 const DEFAULT_KEYWORDS = [
   "wiragro",
-  "platform pertanian digital",
-  "solusi pertanian",
-  "solusi masalah tanaman",
-  "ai pertanian premium",
-  "toko pertanian online",
-  "edukasi pertanian",
+  "katalog produk pertanian",
+  "layanan pertanian",
+  "pengadaan produk pertanian",
   "produk pertanian",
-  "b2b pertanian",
   "pupuk",
   "benih",
   "pestisida",
@@ -279,17 +273,16 @@ export function buildPageMetadata({
 
 export function buildHomepageMetadata() {
   return buildPageMetadata({
-    title: "Wiragro - Platform Solusi Pertanian Digital",
+    title: "Wiragro - Katalog Produk Pertanian",
     description:
-      "Cari solusi masalah tanaman, baca edukasi pertanian, dan beli produk pertanian yang tepat di Wiragro.",
+      "Jelajahi katalog produk, layanan pengadaan, dan informasi resmi Wiragro.",
     path: "/",
     section: "home",
     keywords: [
       "homepage wiragro",
-      "platform solusi pertanian digital",
-      "produk pertanian online",
-      "ai pertanian premium",
-      "edukasi pertanian",
+      "katalog produk pertanian",
+      "layanan pengadaan pertanian",
+      "informasi perusahaan wiragro",
     ],
   });
 }
@@ -391,7 +384,7 @@ export function buildProductMetadata(product: ProductDetailPayload) {
     title: product.seo?.title || `${product.name} - Wiragro`,
     description:
       product.seo?.description ||
-      `Beli ${product.name} di Wiragro. Lihat manfaat, cara pakai, dan rekomendasi produk terkait.`,
+      `Lihat informasi katalog ${product.name}, kategori, satuan, dan spesifikasi dasar di Wiragro.`,
     path: `/produk/${product.slug}`,
     image:
       product.images.find((item) => item.is_primary)?.url ??
@@ -401,7 +394,7 @@ export function buildProductMetadata(product: ProductDetailPayload) {
       ...normalizeKeywords(product.seo?.keywords),
       product.name,
       product.category?.name ?? product.product_type,
-      "belanja pertanian",
+      "katalog pertanian",
       "produk pertanian",
     ],
     section: "product",
