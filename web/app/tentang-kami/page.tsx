@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { getFallbackStoreProfile, getStoreProfile } from "@/lib/api";
+import { getCompanyProfile } from "@/lib/company-profile";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Tentang Wiragro",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const store = await getStoreProfile().catch(() => getFallbackStoreProfile());
+  const store = getCompanyProfile();
 
   return (
     <div className="catalog-page catalog-page--inner">

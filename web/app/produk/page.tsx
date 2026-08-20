@@ -2,13 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CatalogProductCard } from "@/components/catalog-product-card";
-import {
-  getCategories,
-  getProducts,
-} from "@/lib/api";
 import { getFallbackCategories, getFallbackProductList } from "@/lib/catalog-fallback";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Katalog Produk Pertanian",
@@ -38,17 +32,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const category = getParam(params, "kategori");
   const sort = getParam(params, "sort") === "name_asc" ? "name_asc" : "latest";
 
-  const [categoryResult, productResult] = await Promise.allSettled([
-    getCategories(),
-    getProducts({ q, category_slug: category, sort, page_size: 60 }),
-  ]);
-
-  const categories =
-    categoryResult.status === "fulfilled" ? categoryResult.value : getFallbackCategories();
-  const payload =
-    productResult.status === "fulfilled"
-      ? productResult.value
-      : getFallbackProductList({ q, category_slug: category, sort, page_size: 60 });
+  const categories = getFallbackCategories();
+  const payload = getFallbackProductList({ q, category_slug: category, sort, page_size: 60 });
   const activeCategory = categories.find((item) => item.slug === category);
 
   return (

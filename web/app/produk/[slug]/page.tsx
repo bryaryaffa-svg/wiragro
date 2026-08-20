@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 
 import { CatalogProductCard } from "@/components/catalog-product-card";
-import {
-  getFallbackStoreProfile,
-  getProduct,
-  getStoreProfile,
-  type ProductDetailPayload,
-} from "@/lib/api";
+import type { ProductDetailPayload } from "@/lib/api";
 import { getFallbackProduct } from "@/lib/catalog-fallback";
 import { buildCompanyWhatsAppUrl } from "@/lib/company-contact";
+import { getCompanyProfile } from "@/lib/company-profile";
 
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ slug: string }>;
-const getProductCached = cache(getProduct);
 
 function getPrimaryImage(product: ProductDetailPayload) {
   return product.images.find((image) => image.is_primary) ?? product.images[0] ?? null;
@@ -30,30 +24,28 @@ function formatWeight(weightGrams: string) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-
-  try {
-    const product = await getProductCached(slug).catch(() => getFallbackProduct(slug));
-    if (!product) throw new Error("Produk tidak ditemukan");
-    const image = getPrimaryImage(product);
-    return {
-      title: product.name,
-      description:
-        product.summary || product.description || `Informasi katalog ${product.name} dari Wiragro.`,
-      alternates: { canonical: `/produk/${product.slug}` },
-      openGraph: image ? { images: [{ url: image.url, alt: image.alt_text || product.name }] } : undefined,
-    };
-  } catch {
+  const product = getFallbackProduct(slug);
+  if (!product) {
     return { title: "Produk tidak ditemukan", robots: { index: false, follow: true } };
   }
+
+  const image = getPrimaryImage(product);
+  return {
+    title: product.name,
+    description:
+      product.summary || product.description || `Informasi katalog ${product.name} dari Wiragro.`,
+    alternates: { canonical: `/produk/${product.slug}` },
+    openGraph: image ? { images: [{ url: image.url, alt: image.alt_text || product.name }] } : undefined,
+  };
 }
 
 export default async function ProductDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const product = await getProductCached(slug).catch(() => getFallbackProduct(slug));
+  const product = getFallbackProduct(slug);
 
   if (!product) notFound();
 
-  const store = await getStoreProfile().catch(() => getFallbackStoreProfile());
+  const store = getCompanyProfile();
   const primaryImage = getPrimaryImage(product);
   const whatsappUrl = buildCompanyWhatsAppUrl(
     store,

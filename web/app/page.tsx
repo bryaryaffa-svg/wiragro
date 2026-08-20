@@ -1,15 +1,10 @@
 import Link from "next/link";
 
 import { CatalogProductCard } from "@/components/catalog-product-card";
-import {
-  getCategories,
-  getFallbackStoreProfile,
-  getProducts,
-  getStoreProfile,
-} from "@/lib/api";
 import { getFallbackCategories, getFallbackProductList } from "@/lib/catalog-fallback";
+import { getCompanyProfile } from "@/lib/company-profile";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const SERVICES = [
   {
@@ -33,21 +28,9 @@ const SERVICES = [
 ];
 
 export default async function HomePage() {
-  const [productResult, categoryResult, storeResult] = await Promise.allSettled([
-    getProducts({ page_size: 6, sort: "latest" }),
-    getCategories(),
-    getStoreProfile(),
-  ]);
-
-  const products =
-    productResult.status === "fulfilled"
-      ? productResult.value.items.slice(0, 6)
-      : getFallbackProductList({ page_size: 6 }).items;
-  const categories =
-    categoryResult.status === "fulfilled"
-      ? categoryResult.value.slice(0, 8)
-      : getFallbackCategories();
-  const store = storeResult.status === "fulfilled" ? storeResult.value : getFallbackStoreProfile();
+  const products = getFallbackProductList({ page_size: 6 }).items;
+  const categories = getFallbackCategories();
+  const store = getCompanyProfile();
 
   return (
     <div className="catalog-page">

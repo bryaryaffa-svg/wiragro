@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { getFallbackStoreProfile, getStoreProfile } from "@/lib/api";
 import { buildCompanyWhatsAppUrl } from "@/lib/company-contact";
+import { getCompanyProfile } from "@/lib/company-profile";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Layanan",
@@ -38,7 +38,7 @@ const SERVICES = [
 ];
 
 export default async function ServicesPage() {
-  const store = await getStoreProfile().catch(() => getFallbackStoreProfile());
+  const store = getCompanyProfile();
   const whatsappUrl = buildCompanyWhatsAppUrl(store);
 
   return (

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getProducts } from "@/lib/api";
+import { getFallbackProductList } from "@/lib/catalog-fallback";
 import { getSiteUrl } from "@/lib/config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -14,18 +14,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/kontak`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  try {
-    const products = await getProducts({ page_size: 100 });
-    return [
-      ...staticEntries,
-      ...products.items.map((product) => ({
-        url: `${siteUrl}/produk/${product.slug}`,
-        lastModified: product.updated_at ? new Date(product.updated_at) : now,
-        changeFrequency: "weekly" as const,
-        priority: 0.72,
-      })),
-    ];
-  } catch {
-    return staticEntries;
-  }
+  const products = getFallbackProductList({ page_size: 100 });
+  return [
+    ...staticEntries,
+    ...products.items.map((product) => ({
+      url: `${siteUrl}/produk/${product.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.72,
+    })),
+  ];
 }

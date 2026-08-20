@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
-import { getFallbackStoreProfile, getStoreProfile } from "@/lib/api";
 import { buildCompanyWhatsAppUrl } from "@/lib/company-contact";
+import { getCompanyProfile } from "@/lib/company-profile";
 import { buildGoogleMapsStoreSearchUrl } from "@/lib/maps";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Kontak",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const store = await getStoreProfile().catch(() => getFallbackStoreProfile());
+  const store = getCompanyProfile();
   const whatsappUrl = buildCompanyWhatsAppUrl(store);
   const mapsUrl = store.address ? buildGoogleMapsStoreSearchUrl(store.name, store.address) : null;
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { WiragroLockup } from "@/components/wiragro-lockup";
-import { getFallbackStoreProfile, getStoreProfile } from "@/lib/api";
+import { getCompanyProfile } from "@/lib/company-profile";
 
 const FOOTER_LINKS = [
   { href: "/produk", label: "Katalog" },
@@ -11,7 +11,7 @@ const FOOTER_LINKS = [
 ];
 
 export async function SiteFooter() {
-  const store = await getStoreProfile().catch(() => getFallbackStoreProfile());
+  const store = getCompanyProfile();
   const year = new Date().getFullYear();
 
   return (
