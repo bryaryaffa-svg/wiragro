@@ -1,5 +1,8 @@
-import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
-
 export default function Loading() {
-  return <LoadingSkeleton cards={4} title="Menyiapkan pengalaman platform pertanian digital..." />;
+  return (
+    <section aria-live="polite" className="catalog-state catalog-container">
+      <span className="catalog-kicker">Wiragro</span>
+      <h1>Memuat informasi…</h1>
+    </section>
+  );
 }

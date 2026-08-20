@@ -1,19 +1,41 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const CANONICAL_HOSTNAME = "wiragro.id";
-const legacyWordpressPrefixes = [
-  "/wp-admin",
-  "/wp-content",
-  "/wp-includes",
-  "/wp-json",
+
+const RETIRED_TO_CATALOG = [
+  "/belanja",
+  "/cari",
+  "/keranjang",
+  "/wishlist",
+  "/checkout",
+  "/shop",
+  "/product",
+  "/product-category",
 ];
 
-const legacyWordpressExact = [
-  "/wp-login.php",
-  "/xmlrpc.php",
+const RETIRED_TO_SERVICES = [
+  "/ai-chat",
+  "/b2b",
+  "/lacak-pesanan",
+  "/pengiriman-pembayaran",
+  "/garansi-retur",
 ];
 
-const legacyEditorialPrefixes = [
+const RETIRED_TO_HOME = [
+  "/artikel",
+  "/belajar",
+  "/edukasi",
+  "/solusi",
+  "/komoditas",
+  "/kampanye",
+  "/faq",
+  "/akun",
+  "/login",
+  "/masuk",
+  "/migrasi-situs",
+  "/halaman",
+  "/kebijakan-privasi",
+  "/syarat-dan-ketentuan",
   "/blog",
   "/category",
   "/tag",
@@ -21,91 +43,58 @@ const legacyEditorialPrefixes = [
   "/feed",
 ];
 
-const legacyCommercePrefixes = ["/shop", "/product", "/product-category"];
+const LEGACY_WORDPRESS = [
+  "/wp-admin",
+  "/wp-content",
+  "/wp-includes",
+  "/wp-json",
+  "/wp-login.php",
+  "/xmlrpc.php",
+];
 
-function buildRedirectUrl(
-  request: NextRequest,
-  pathname?: string,
-  forceCanonicalHost = false,
-) {
-  const redirectUrl = request.nextUrl.clone();
-
-  if (forceCanonicalHost) {
-    redirectUrl.protocol = "https:";
-    redirectUrl.hostname = CANONICAL_HOSTNAME;
-    redirectUrl.port = "";
-  }
-
-  if (pathname) {
-    redirectUrl.pathname = pathname;
-  }
-
-  return redirectUrl;
+function matchesPrefix(pathname: string, prefixes: string[]) {
+  return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+function redirect(request: NextRequest, pathname: string, status: 301 | 308 = 308) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = "";
   const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "")
     .split(",")[0]
     .trim();
-  const forwardedProto = (request.headers.get("x-forwarded-proto") ?? "https")
+  if (host === CANONICAL_HOSTNAME || host === `www.${CANONICAL_HOSTNAME}`) {
+    url.protocol = "https:";
+    url.hostname = CANONICAL_HOSTNAME;
+    url.port = "";
+  }
+  return NextResponse.redirect(url, status);
+}
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "")
     .split(",")[0]
     .trim();
-  const shouldForceCanonicalHost =
-    host === CANONICAL_HOSTNAME || host === `www.${CANONICAL_HOSTNAME}`;
+  const proto = (request.headers.get("x-forwarded-proto") ?? "https").split(",")[0].trim();
 
-  if (host === `www.${CANONICAL_HOSTNAME}` || (host === CANONICAL_HOSTNAME && forwardedProto === "http")) {
-    return NextResponse.redirect(buildRedirectUrl(request, undefined, true), 308);
+  if (host === `www.${CANONICAL_HOSTNAME}` || (host === CANONICAL_HOSTNAME && proto === "http")) {
+    return redirect(request, pathname);
   }
 
   if (pathname !== "/" && pathname.endsWith("/") && !/\.[a-z0-9]+$/i.test(pathname)) {
-    return NextResponse.redirect(
-      buildRedirectUrl(request, pathname.replace(/\/+$/, ""), shouldForceCanonicalHost),
-      308,
-    );
+    return redirect(request, pathname.replace(/\/+$/, ""));
   }
 
-  if (
-    pathname === "/sitemap_index.xml" ||
-    pathname.startsWith("/wp-sitemap") ||
-    pathname.endsWith("-sitemap.xml")
-  ) {
-    return NextResponse.redirect(
-      buildRedirectUrl(request, "/sitemap.xml", shouldForceCanonicalHost),
-      308,
-    );
+  if (matchesPrefix(pathname, RETIRED_TO_CATALOG)) return redirect(request, "/produk", 301);
+  if (matchesPrefix(pathname, RETIRED_TO_SERVICES)) return redirect(request, "/layanan", 301);
+  if (matchesPrefix(pathname, RETIRED_TO_HOME) || matchesPrefix(pathname, LEGACY_WORDPRESS)) {
+    return redirect(request, "/", 301);
   }
 
-  if (legacyEditorialPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
-    return NextResponse.redirect(
-      buildRedirectUrl(request, "/artikel", shouldForceCanonicalHost),
-      308,
-    );
-  }
-
-  if (legacyCommercePrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
-    return NextResponse.redirect(
-      buildRedirectUrl(request, "/produk", shouldForceCanonicalHost),
-      308,
-    );
-  }
-
-  const isLegacyWordpressPath =
-    legacyWordpressPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)) ||
-    legacyWordpressExact.includes(pathname);
-
-  if (!isLegacyWordpressPath) {
-    return NextResponse.next();
-  }
-
-  const redirectUrl = buildRedirectUrl(request, "/migrasi-situs", shouldForceCanonicalHost);
-  if (pathname || search) {
-    redirectUrl.searchParams.set("from", `${pathname}${search}`);
-  }
-
-  return NextResponse.redirect(redirectUrl, 308);
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest).*)"],
+  matcher: ["/((?!_next|api|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest).*)"],
 };

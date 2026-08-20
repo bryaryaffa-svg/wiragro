@@ -4,23 +4,15 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Wiragro",
     short_name: "Wiragro",
-    description: "Platform Solusi Pertanian Digital untuk solusi tanaman, edukasi, produk, dan layanan pertanian.",
+    description: "Katalog produk dan layanan pertanian Wiragro.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5fbef",
-    theme_color: "#74c365",
+    background_color: "#fffdf8",
+    theme_color: "#173d2c",
     lang: "id-ID",
     icons: [
-      {
-        src: "/brand/wiragro-icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-      },
-      {
-        src: "/brand/wiragro-icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
+      { src: "/brand/wiragro-icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/brand/wiragro-icon-512.png", sizes: "512x512", type: "image/png" },
     ],
   };
 }

@@ -1,11 +1,8 @@
-import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
-
 export default function ProductDetailLoading() {
   return (
-    <LoadingSkeleton
-      cards={4}
-      eyebrow="Memuat detail produk"
-      title="Menyiapkan produk, edukasi terkait, dan rekomendasi pelengkap..."
-    />
+    <section aria-live="polite" className="catalog-state catalog-container">
+      <span className="catalog-kicker">Detail produk</span>
+      <h1>Memuat informasi…</h1>
+    </section>
   );
 }
